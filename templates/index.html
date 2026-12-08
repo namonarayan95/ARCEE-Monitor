@@ -1,0 +1,649 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1020">
+    <title>ARCEE Monitor</title>
+
+    <style>
+        :root {
+            --bg: #0b1020;
+            --panel: #121a2d;
+            --panel-light: #18233a;
+            --border: #26334d;
+            --text: #edf2ff;
+            --muted: #91a0ba;
+            --blue: #6595ff;
+            --cyan: #45d4e8;
+            --green: #39d6a0;
+            --orange: #ffb454;
+            --red: #ff6b79;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #477cff, #39c8dc);
+            color: white;
+            font-size: 23px;
+            font-weight: 800;
+            box-shadow: 0 8px 30px #477cff35;
+        }
+
+        h1 {
+            font-size: 25px;
+            letter-spacing: -0.7px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .connection {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--muted);
+            font-size: 13px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 11px 15px;
+            border-radius: 30px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px #39d6a080;
+        }
+
+        .section-heading {
+            font-size: 15px;
+            font-weight: 650;
+            margin: 28px 0 14px;
+            color: #cbd6eb;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 21px;
+            min-width: 0;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .card:hover {
+            border-color: #40577f;
+            transform: translateY(-2px);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .card-label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 550;
+        }
+
+        .card-icon {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: var(--panel-light);
+            font-size: 17px;
+        }
+
+        .value {
+            font-size: 32px;
+            font-weight: 750;
+            letter-spacing: -1px;
+            overflow-wrap: anywhere;
+        }
+
+        .unit {
+            font-size: 14px;
+            color: var(--muted);
+            font-weight: 500;
+            letter-spacing: 0;
+        }
+
+        .detail {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        .progress {
+            height: 6px;
+            background: #25314a;
+            border-radius: 10px;
+            margin-top: 19px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        .blue { background: var(--blue); }
+        .cyan { background: var(--cyan); }
+        .green { background: var(--green); }
+        .orange { background: var(--orange); }
+
+        .network-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .wide-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 22px;
+            min-width: 0;
+        }
+
+        .wide-card .value {
+            margin-top: 17px;
+        }
+
+        .speed-values {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .speed-item {
+            background: var(--panel-light);
+            border-radius: 12px;
+            padding: 15px;
+            min-width: 0;
+        }
+
+        .speed-item .value {
+            font-size: 23px;
+            margin-top: 9px;
+        }
+
+        .speed-label {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .action-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, #477cff, #3978e8);
+            border: none;
+            color: white;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 13px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status-text {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .diagnostics {
+            background: #080d19;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 17px;
+            margin-top: 17px;
+            min-height: 150px;
+            max-height: 300px;
+            overflow: auto;
+        }
+
+        .diagnostics pre {
+            color: #a9c5e8;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .diagnostic-status {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 12px;
+        }
+
+        .error {
+            color: var(--red) !important;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            margin-top: 35px;
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 850px) {
+            body { padding: 22px; }
+            .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 560px) {
+            body { padding: 16px; }
+            h1 { font-size: 21px; }
+            .grid, .network-grid { grid-template-columns: 1fr; }
+            .speed-values { grid-template-columns: 1fr; }
+            .value { font-size: 29px; }
+            .speed-item .value { font-size: 25px; }
+            header { margin-bottom: 24px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <div class="brand">
+            <div class="brand-icon">A</div>
+            <div>
+                <h1>ARCEE Monitor</h1>
+                <p class="subtitle">System & Network Monitoring Dashboard</p>
+            </div>
+        </div>
+
+        <div class="connection">
+            <span class="dot" id="connectionDot"></span>
+            <span id="connectionText">Connecting...</span>
+        </div>
+    </header>
+
+    <h2 class="section-heading">System Overview</h2>
+
+    <section class="grid">
+
+        <div class="card">
+            <div class="card-top">
+                <span class="card-label">CPU Usage</span>
+                <span class="card-icon">⚡</span>
+            </div>
+            <div class="value"><span id="cpuValue">--</span><span class="unit"> %</span></div>
+            <p class="detail">Current processor utilization</p>
+            <div class="progress">
+                <div class="progress-fill blue" id="cpuBar"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-top">
+                <span class="card-label">RAM Usage</span>
+                <span class="card-icon">▤</span>
+            </div>
+            <div class="value"><span id="ramValue">--</span><span class="unit"> %</span></div>
+            <p class="detail" id="ramDetail">Memory utilization</p>
+            <div class="progress">
+                <div class="progress-fill cyan" id="ramBar"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-top">
+                <span class="card-label">System Uptime</span>
+                <span class="card-icon">◷</span>
+            </div>
+            <div class="value" id="uptimeValue">--</div>
+            <p class="detail">Time since last system boot</p>
+        </div>
+
+    </section>
+
+    <h2 class="section-heading">Network Monitoring</h2>
+
+    <section class="network-grid">
+
+        <div class="wide-card">
+            <div class="card-top">
+                <span class="card-label">Network Latency</span>
+                <span class="card-icon">⌁</span>
+            </div>
+            <div class="value"><span id="pingValue">--</span><span class="unit"> ms</span></div>
+            <p class="detail">Average ping to 8.8.8.8</p>
+        </div>
+
+        <div class="wide-card">
+            <div class="card-top">
+                <span class="card-label">Packet Loss</span>
+                <span class="card-icon">◉</span>
+            </div>
+            <div class="value"><span id="packetLossValue">--</span><span class="unit"> %</span></div>
+            <p class="detail" id="packetDetail">Packets received / sent</p>
+        </div>
+
+    </section>
+
+    <h2 class="section-heading">Internet Speed Test</h2>
+
+    <section class="wide-card">
+        <div class="card-top">
+            <span class="card-label">Connection Speed</span>
+            <span class="card-icon">⇅</span>
+        </div>
+
+        <div class="speed-values">
+            <div class="speed-item">
+                <p class="speed-label">Download</p>
+                <div class="value"><span id="downloadValue">--</span></div>
+                <p class="detail">Mbps</p>
+            </div>
+
+            <div class="speed-item">
+                <p class="speed-label">Upload</p>
+                <div class="value"><span id="uploadValue">--</span></div>
+                <p class="detail">Mbps</p>
+            </div>
+
+            <div class="speed-item">
+                <p class="speed-label">Test Ping</p>
+                <div class="value"><span id="speedPingValue">--</span></div>
+                <p class="detail">ms</p>
+            </div>
+        </div>
+
+        <div class="action-row">
+            <button id="speedTestButton" type="button">Run Speed Test</button>
+            <span class="status-text" id="speedStatus">Run a test when needed.</span>
+        </div>
+    </section>
+
+    <h2 class="section-heading">Network Diagnostics</h2>
+
+    <section class="wide-card">
+        <div class="card-top">
+            <span class="card-label">Ping Diagnostic Output</span>
+            <span class="card-icon">⌘</span>
+        </div>
+
+        <div class="diagnostics">
+            <pre id="diagnosticOutput">Waiting for first network diagnostic...</pre>
+        </div>
+
+        <p class="diagnostic-status" id="diagnosticStatus">
+            Automatic diagnostic runs every 30 seconds.
+        </p>
+    </section>
+
+    <footer>
+        <span>ARCEE Monitor · Local System Dashboard</span>
+        <span id="lastUpdated">Waiting for system data...</span>
+    </footer>
+
+</div>
+
+<script>
+    const $ = (id) => document.getElementById(id);
+
+    let systemRequestRunning = false;
+    let pingRequestRunning = false;
+    let speedTestRunning = false;
+
+    function setConnection(connected) {
+        $("connectionText").textContent = connected
+            ? "System Connected"
+            : "Connection Error";
+
+        $("connectionDot").style.background = connected
+            ? "var(--green)"
+            : "var(--red)";
+
+        $("connectionDot").style.boxShadow = connected
+            ? "0 0 10px #39d6a080"
+            : "0 0 10px #ff6b7980";
+    }
+
+    function formatUptime(seconds) {
+        if (!Number.isFinite(seconds) || seconds < 0) return "--";
+
+        const days = Math.floor(seconds / 86400);
+        const hours = Math.floor((seconds % 86400) / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+
+        return `${days}d ${hours}h ${minutes}m`;
+    }
+
+    async function loadSystemData() {
+        if (systemRequestRunning) return;
+        systemRequestRunning = true;
+
+        try {
+            const response = await fetch("/api/system", {
+                cache: "no-store"
+            });
+
+            if (!response.ok) throw new Error("System API unavailable");
+
+            const data = await response.json();
+
+            $("cpuValue").textContent = Number(data.cpu).toFixed(1);
+            $("ramValue").textContent = Number(data.ram).toFixed(1);
+
+            $("cpuBar").style.width =
+                Math.min(100, Math.max(0, Number(data.cpu))) + "%";
+
+            $("ramBar").style.width =
+                Math.min(100, Math.max(0, Number(data.ram))) + "%";
+
+            $("ramDetail").textContent =
+                `${Number(data.ram_used).toFixed(2)} GB used of ${Number(data.ram_total).toFixed(2)} GB`;
+
+            $("uptimeValue").textContent =
+                formatUptime(Number(data.uptime_seconds));
+
+            $("lastUpdated").textContent =
+                "Last updated: " + new Date().toLocaleTimeString();
+
+            setConnection(true);
+
+        } catch (error) {
+            setConnection(false);
+            $("lastUpdated").textContent = "System data unavailable";
+            console.error("System monitoring error:", error);
+        } finally {
+            systemRequestRunning = false;
+        }
+    }
+
+    async function loadPingData() {
+        if (pingRequestRunning) return;
+        pingRequestRunning = true;
+
+        $("diagnosticStatus").textContent = "Running network diagnostic...";
+
+        try {
+            const response = await fetch("/api/ping", {
+                cache: "no-store"
+            });
+
+            if (!response.ok) throw new Error("Ping API unavailable");
+
+            const data = await response.json();
+
+            if (data.error) throw new Error(data.error);
+
+            $("pingValue").textContent =
+                data.average == null ? "--" : Number(data.average).toFixed(1);
+
+            $("packetLossValue").textContent =
+                data.packet_loss == null ? "--" : Number(data.packet_loss).toFixed(1);
+
+            $("packetDetail").textContent =
+                `${data.received} packets received / ${data.sent} sent`;
+
+            $("diagnosticOutput").textContent =
+                data.output || "No diagnostic output available.";
+
+            $("diagnosticStatus").textContent =
+                "Last diagnostic: " + new Date().toLocaleTimeString();
+
+        } catch (error) {
+            $("pingValue").textContent = "--";
+            $("packetLossValue").textContent = "--";
+            $("diagnosticOutput").textContent =
+                "Network diagnostic failed.\n" + error.message;
+
+            $("diagnosticStatus").textContent =
+                "Unable to complete network diagnostic.";
+
+            console.error("Ping monitoring error:", error);
+        } finally {
+            pingRequestRunning = false;
+        }
+    }
+
+    async function runSpeedTest() {
+        if (speedTestRunning) return;
+
+        speedTestRunning = true;
+        const button = $("speedTestButton");
+
+        button.disabled = true;
+        button.textContent = "Testing...";
+        $("speedStatus").textContent =
+            "Testing connection. This may take some time.";
+
+        try {
+            const response = await fetch("/api/speedtest", {
+                cache: "no-store"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.error) {
+                throw new Error(data.error || "Speed test failed");
+            }
+
+            $("downloadValue").textContent =
+                Number(data.download).toFixed(2);
+
+            $("uploadValue").textContent =
+                Number(data.upload).toFixed(2);
+
+            $("speedPingValue").textContent =
+                Number(data.ping).toFixed(1);
+
+            $("speedStatus").textContent =
+                "Test completed at " + new Date().toLocaleTimeString();
+
+        } catch (error) {
+            $("speedStatus").textContent =
+                "Speed test failed: " + error.message;
+
+            console.error("Speed test error:", error);
+
+        } finally {
+            speedTestRunning = false;
+            button.disabled = false;
+            button.textContent = "Run Speed Test";
+        }
+    }
+
+    $("speedTestButton").addEventListener("click", runSpeedTest);
+
+    loadSystemData();
+    loadPingData();
+
+    // Live system monitoring
+    setInterval(loadSystemData, 2000);
+
+    // Automatic ping monitoring
+    setInterval(loadPingData, 30000);
+</script>
+
+</body>
+</html>
