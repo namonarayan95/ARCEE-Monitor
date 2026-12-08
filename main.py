@@ -1,10 +1,12 @@
 
+
 from flask import Flask, render_template, jsonify
 import psutil
 import subprocess
 import re
 import speedtest
 import time
+import platform
 
 app = Flask(__name__)
 
@@ -32,20 +34,29 @@ def get_system_info():
 
 # ==============================
 # NETWORK PING MONITORING
+# WINDOWS + LINUX COMPATIBLE
 # ==============================
 
 def get_ping():
-    command = ["ping", "-n", "4", "-w", "1500", "8.8.8.8"]
+
+    if platform.system().lower() == "windows":
+        command = [
+            "ping", "-n", "4", "-w", "1500", "8.8.8.8"
+        ]
+    else:
+        command = [
+            "ping", "-c", "4", "-W", "2", "8.8.8.8"
+        ]
 
     try:
         result = subprocess.run(
             command,
             capture_output=True,
             text=True,
-            timeout=10
+            timeout=12
         )
 
-        output = result.stdout
+        output = result.stdout + result.stderr
 
         times = re.findall(
             r"time[=<]\s*(\d+(?:\.\d+)?)\s*ms",
@@ -53,21 +64,20 @@ def get_ping():
             re.I
         )
 
-        received = len(times)
         sent = 4
+        received = len(times)
 
         loss_match = re.search(
-            r"\((\d+)%\s*loss\)",
+            r"\((\d+(?:\.\d+)?)%\s*(?:loss|packet loss)\)",
             output,
             re.I
         )
 
-        if loss_match:
-            packet_loss = int(loss_match.group(1))
-        else:
-            packet_loss = round(
-                ((sent - received) / sent) * 100
-            )
+        packet_loss = (
+            float(loss_match.group(1))
+            if loss_match
+            else round(((sent - received) / sent) * 100)
+        )
 
         average = (
             round(sum(map(float, times)) / received, 2)
